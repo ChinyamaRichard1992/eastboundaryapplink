@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>East Boundary Icon Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        canvas {
+            border: 2px solid #ccc;
+            margin: 20px 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 16px;
+            background: #2a5298;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background: #1a3d78;
+        }
+        .info {
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>East Boundary School Icon Generator</h1>
+    <div class="info">
+        <p>This will generate app icons for your PWA</p>
+    </div>
+    
+    <canvas id="icon192" width="192" height="192"></canvas>
+    <button onclick="downloadIcon(192)">Download 192x192 Icon</button>
+    
+    <canvas id="icon512" width="512" height="512"></canvas>
+    <button onclick="downloadIcon(512)">Download 512x512 Icon</button>
+
+    <script>
+        function drawIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            
+            // Background gradient
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#1e3c72');
+            gradient.addColorStop(1, '#2a5298');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            
+            // Draw graduation cap icon
+            ctx.fillStyle = '#ffffff';
+            
+            // Cap top
+            const centerX = size / 2;
+            const centerY = size / 2 - size * 0.1;
+            const capWidth = size * 0.6;
+            const capHeight = size * 0.08;
+            
+            ctx.beginPath();
+            ctx.moveTo(centerX - capWidth/2, centerY);
+            ctx.lineTo(centerX, centerY - capHeight);
+            ctx.lineTo(centerX + capWidth/2, centerY);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Cap base
+            ctx.fillRect(centerX - capWidth/2, centerY, capWidth, capHeight/2);
+            
+            // Tassel
+            ctx.beginPath();
+            ctx.arc(centerX + capWidth/2, centerY - capHeight, size * 0.04, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(centerX + capWidth/2, centerY - capHeight);
+            ctx.lineTo(centerX + capWidth/2, centerY + capHeight * 3);
+            ctx.lineWidth = size * 0.01;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            
+            // "EB" Text
+            ctx.font = `bold ${size * 0.25}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('EB', centerX, centerY + size * 0.25);
+            
+            // Border
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = size * 0.02;
+            ctx.strokeRect(size * 0.02, size * 0.02, size * 0.96, size * 0.96);
+        }
+        
+        function downloadIcon(size) {
+            const canvas = document.getElementById(`icon${size}`);
+            const link = document.createElement('a');
+            link.download = `icon-${size}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+        
+        // Draw icons on load
+        window.onload = () => {
+            drawIcon(document.getElementById('icon192'), 192);
+            drawIcon(document.getElementById('icon512'), 512);
+        };
+    </script>
+</body>
+</html>

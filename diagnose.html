@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Diagnostic</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #333; }
+        .test {
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #ccc;
+            background: #f9f9f9;
+        }
+        .test.success {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+        }
+        .test.error {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+        .test.warning {
+            border-color: #ff9800;
+            background: #fff3e0;
+        }
+        pre {
+            background: #263238;
+            color: #aed581;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1976D2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 System Diagnostic Tool</h1>
+        <p>This page will help diagnose what's wrong with the system.</p>
+        
+        <div id="results"></div>
+        
+        <h2>Actions:</h2>
+        <button onclick="runDiagnostics()">Run Full Diagnostic</button>
+        <button onclick="testLogin()">Test Login</button>
+        <button onclick="testFirestore()">Test Firestore</button>
+        <button onclick="clearEverything()">Clear All Cache & Logout</button>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        const results = document.getElementById('results');
+        
+        function addResult(title, status, message, details = '') {
+            const div = document.createElement('div');
+            div.className = `test ${status}`;
+            div.innerHTML = `
+                <strong>${status === 'success' ? '✅' : status === 'error' ? '❌' : '⚠️'} ${title}</strong>
+                <p>${message}</p>
+                ${details ? `<pre>${details}</pre>` : ''}
+            `;
+            results.appendChild(div);
+        }
+        
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyBKzmWzczUcx8tKqqdf3azozQuAQQd2xo0",
+            authDomain: "east-boundary-real-school.firebaseapp.com",
+            projectId: "east-boundary-real-school",
+            storageBucket: "east-boundary-real-school.firebasestorage.app",
+            messagingSenderId: "293650105557",
+            appId: "1:293650105557:web:e44902bcdae99dfe69ce5c"
+        };
+        
+        let app, auth, db;
+        
+        async function runDiagnostics() {
+            results.innerHTML = '';
+            
+            // Test 1: Firebase SDK Loaded
+            try {
+                if (typeof firebase !== 'undefined') {
+                    addResult('Firebase SDK', 'success', 'Firebase SDK loaded successfully');
+                } else {
+                    addResult('Firebase SDK', 'error', 'Firebase SDK not loaded!');
+                    return;
+                }
+            } catch (e) {
+                addResult('Firebase SDK', 'error', 'Error checking Firebase SDK', e.message);
+                return;
+            }
+            
+            // Test 2: Initialize Firebase
+            try {
+                app = firebase.initializeApp(firebaseConfig);
+                auth = firebase.auth();
+                db = firebase.firestore();
+                addResult('Firebase Init', 'success', 'Firebase initialized successfully');
+            } catch (e) {
+                addResult('Firebase Init', 'error', 'Failed to initialize Firebase', e.message);
+                return;
+            }
+            
+            // Test 3: Check Auth State
+            try {
+                const user = auth.currentUser;
+                if (user) {
+                    addResult('Auth State', 'success', `User logged in: ${user.email}`);
+                } else {
+                    addResult('Auth State', 'warning', 'No user currently logged in');
+                }
+            } catch (e) {
+                addResult('Auth State', 'error', 'Error checking auth state', e.message);
+            }
+            
+            // Test 4: Test Firestore Connection
+            try {
+                const testRef = db.collection('_test_connection');
+                await testRef.add({ test: true, timestamp: new Date() });
+                addResult('Firestore Write', 'success', 'Successfully wrote to Firestore');
+                
+                // Clean up test document
+                const snapshot = await testRef.where('test', '==', true).get();
+                snapshot.forEach(doc => doc.ref.delete());
+            } catch (e) {
+                addResult('Firestore Write', 'error', 'Failed to write to Firestore', e.message);
+            }
+            
+            // Test 5: Check Students Collection
+            try {
+                const studentsRef = db.collection('students');
+                const snapshot = await studentsRef.limit(10).get();
+                addResult('Students Collection', 'success', 
+                    `Found ${snapshot.size} students in database`,
+                    `Documents: ${snapshot.docs.map(d => d.id).join(', ') || 'None'}`);
+            } catch (e) {
+                addResult('Students Collection', 'error', 'Failed to read students', e.message);
+            }
+            
+            // Test 6: Check localStorage
+            try {
+                const localStudents = localStorage.getItem('eastBoundaryStudents');
+                if (localStudents) {
+                    const parsed = JSON.parse(localStudents);
+                    addResult('localStorage', 'warning', 
+                        `Found ${parsed.length} students in localStorage (should migrate to Firebase)`);
+                } else {
+                    addResult('localStorage', 'success', 'No localStorage data (good - using Firebase)');
+                }
+            } catch (e) {
+                addResult('localStorage', 'error', 'Error checking localStorage', e.message);
+            }
+            
+            // Test 7: Internet Connection
+            if (navigator.onLine) {
+                addResult('Internet', 'success', 'Device is online');
+            } else {
+                addResult('Internet', 'error', 'Device is OFFLINE!');
+            }
+        }
+        
+        async function testLogin() {
+            results.innerHTML = '';
+            const email = prompt('Enter test email:');
+            const password = prompt('Enter test password:');
+            
+            if (!email || !password) {
+                addResult('Login Test', 'warning', 'Cancelled');
+                return;
+            }
+            
+            try {
+                if (!auth) {
+                    app = firebase.initializeApp(firebaseConfig);
+                    auth = firebase.auth();
+                }
+                
+                await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                addResult('Login Test', 'success', 
+                    `Successfully logged in as: ${userCredential.user.email}`,
+                    `UID: ${userCredential.user.uid}\nEmail Verified: ${userCredential.user.emailVerified}`);
+            } catch (e) {
+                addResult('Login Test', 'error', 'Login failed', 
+                    `Code: ${e.code}\nMessage: ${e.message}`);
+            }
+        }
+        
+        async function testFirestore() {
+            results.innerHTML = '';
+            
+            try {
+                if (!db) {
+                    app = firebase.initializeApp(firebaseConfig);
+                    db = firebase.firestore();
+                }
+                
+                // Try to read students
+                const snapshot = await db.collection('students').get();
+                addResult('Firestore Read', 'success', 
+                    `Successfully read ${snapshot.size} documents from students collection`);
+                
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    addResult('Student Document', 'success', 
+                        `ID: ${doc.id}`,
+                        JSON.stringify(data, null, 2));
+                });
+                
+            } catch (e) {
+                addResult('Firestore Test', 'error', 'Failed to access Firestore', 
+                    `Code: ${e.code}\nMessage: ${e.message}`);
+            }
+        }
+        
+        function clearEverything() {
+            if (!confirm('This will clear all cache, logout, and reload. Continue?')) {
+                return;
+            }
+            
+            // Clear localStorage
+            localStorage.clear();
+            
+            // Clear sessionStorage
+            sessionStorage.clear();
+            
+            // Logout
+            if (auth) {
+                auth.signOut();
+            }
+            
+            // Clear cache and reload
+            if ('caches' in window) {
+                caches.keys().then(names => {
+                    names.forEach(name => caches.delete(name));
+                });
+            }
+            
+            alert('Cleared! Page will reload in 2 seconds...');
+            setTimeout(() => {
+                window.location.reload(true);
+            }, 2000);
+        }
+        
+        // Auto-run diagnostics on load
+        window.addEventListener('load', () => {
+            setTimeout(runDiagnostics, 500);
+        });
+    </script>
+</body>
+</html>

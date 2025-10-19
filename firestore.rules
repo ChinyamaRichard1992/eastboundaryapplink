@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function: Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // ============================================
+    // STUDENTS COLLECTION
+    // SIMPLIFIED: Allow all authenticated users full access
+    // ============================================
+    match /students/{studentId} {
+      allow get, list: if isAuthenticated();
+      allow create, update, delete: if isAuthenticated();
+    }
+    
+    // ============================================
+    // TEACHERS COLLECTION
+    // ============================================
+    match /teachers/{teacherId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // ============================================
+    // SUPPORT STAFF COLLECTION
+    // ============================================
+    match /support-staff/{staffId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // ============================================
+    // PAYMENTS COLLECTION
+    // ============================================
+    match /payments/{paymentId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // ============================================
+    // PAYROLL/SALARIES COLLECTION
+    // ============================================
+    match /payroll/{payrollId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // ============================================
+    // USERS COLLECTION (for user profiles)
+    // ============================================
+    match /users/{userId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // ============================================
+    // TEST CONNECTION (for diagnostics)
+    // ============================================
+    match /_test_connection/{docId} {
+      allow read, write: if isAuthenticated();
+    }
+  }
+}

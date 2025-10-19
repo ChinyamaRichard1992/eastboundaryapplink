@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Login Test</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 400px;
+            width: 100%;
+        }
+        h1 { color: #333; margin-bottom: 10px; }
+        p { color: #666; margin-bottom: 30px; }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .logged-in {
+            display: none;
+        }
+        .logged-in.active {
+            display: block;
+        }
+        .login-form.hide {
+            display: none;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-form" id="loginForm">
+            <h1>🔐 Simple Login Test</h1>
+            <p>Test if Firebase authentication works</p>
+            
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="your@email.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Your password" required>
+            </div>
+            
+            <button onclick="testLogin()" id="loginBtn">Login & Test System</button>
+            <button onclick="window.location.href='diagnose.html'" style="background: #6c757d;">Run Diagnostics</button>
+            
+            <div class="status" id="status"></div>
+        </div>
+        
+        <div class="logged-in" id="loggedIn">
+            <h1>✅ Logged In!</h1>
+            <div id="userInfo"></div>
+            
+            <h3 style="margin-top: 20px;">Actions:</h3>
+            <button onclick="addTestStudent()">Add Test Student to Firebase</button>
+            <button onclick="readStudents()">Read All Students</button>
+            <button onclick="logout()">Logout</button>
+            
+            <div class="status" id="actionStatus"></div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyBKzmWzczUcx8tKqqdf3azozQuAQQd2xo0",
+            authDomain: "east-boundary-real-school.firebaseapp.com",
+            projectId: "east-boundary-real-school",
+            storageBucket: "east-boundary-real-school.firebasestorage.app",
+            messagingSenderId: "293650105557",
+            appId: "1:293650105557:web:e44902bcdae99dfe69ce5c"
+        };
+        
+        // Initialize Firebase
+        const app = firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        
+        // Set session persistence
+        auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+        
+        // Check if already logged in
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                showLoggedIn(user);
+            }
+        });
+        
+        function showStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            const actionStatus = document.getElementById('actionStatus');
+            const target = document.getElementById('loginForm').classList.contains('hide') ? actionStatus : status;
+            
+            target.textContent = message;
+            target.className = `status ${type}`;
+            target.style.display = 'block';
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    target.style.display = 'none';
+                }, 5000);
+            }
+        }
+        
+        async function testLogin() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('loginBtn');
+            
+            if (!email || !password) {
+                showStatus('Please enter email and password', 'error');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.textContent = 'Logging in...';
+            
+            try {
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                showStatus('✅ Login successful!', 'success');
+                
+                setTimeout(() => {
+                    showLoggedIn(userCredential.user);
+                }, 1000);
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                showStatus(`❌ Login failed: ${error.message}`, 'error');
+                btn.disabled = false;
+                btn.textContent = 'Login & Test System';
+            }
+        }
+        
+        function showLoggedIn(user) {
+            document.getElementById('loginForm').classList.add('hide');
+            document.getElementById('loggedIn').classList.add('active');
+            
+            document.getElementById('userInfo').innerHTML = `
+                <pre><strong>Email:</strong> ${user.email}
+<strong>UID:</strong> ${user.uid}
+<strong>Email Verified:</strong> ${user.emailVerified ? 'Yes ✅' : 'No ❌'}</pre>
+            `;
+        }
+        
+        async function addTestStudent() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = 'Adding...';
+            
+            try {
+                const testStudent = {
+                    id: 'TEST-' + Date.now(),
+                    name: 'Test Student ' + Date.now(),
+                    grade: 'Grade 8',
+                    dateOfBirth: '2010-01-01',
+                    gender: 'Male',
+                    guardianName: 'Test Guardian',
+                    relationship: 'Parent',
+                    phoneNumber: '+260 123 456 789',
+                    email: 'test@example.com',
+                    address: '123 Test St',
+                    status: 'Active',
+                    enrollmentDate: new Date().toISOString().split('T')[0],
+                    organizationId: 'east-boundary-school',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    createdBy: auth.currentUser.uid
+                };
+                
+                const docRef = await db.collection('students').add(testStudent);
+                showStatus(`✅ Student added successfully!\nID: ${docRef.id}`, 'success');
+                
+            } catch (error) {
+                console.error('Error adding student:', error);
+                showStatus(`❌ Failed to add student: ${error.message}`, 'error');
+            }
+            
+            btn.disabled = false;
+            btn.textContent = 'Add Test Student to Firebase';
+        }
+        
+        async function readStudents() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = 'Reading...';
+            
+            try {
+                const snapshot = await db.collection('students').limit(10).get();
+                
+                if (snapshot.empty) {
+                    showStatus('No students found in database', 'info');
+                } else {
+                    let studentList = `✅ Found ${snapshot.size} students:\n\n`;
+                    snapshot.forEach((doc) => {
+                        const data = doc.data();
+                        studentList += `• ${data.name || 'No name'} (${data.grade || 'No grade'})\n`;
+                    });
+                    showStatus(studentList, 'success');
+                }
+                
+            } catch (error) {
+                console.error('Error reading students:', error);
+                showStatus(`❌ Failed to read students: ${error.message}`, 'error');
+            }
+            
+            btn.disabled = false;
+            btn.textContent = 'Read All Students';
+        }
+        
+        function logout() {
+            auth.signOut().then(() => {
+                document.getElementById('loginForm').classList.remove('hide');
+                document.getElementById('loggedIn').classList.remove('active');
+                document.getElementById('email').value = '';
+                document.getElementById('password').value = '';
+                showStatus('Logged out successfully', 'success');
+            });
+        }
+        
+        // Allow Enter key to login
+        document.getElementById('password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                testLogin();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - East Boundary School</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="East Boundary School Management System - Secure login portal">
+    <meta name="theme-color" content="#2a5298">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="East Boundary">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    
+    <link rel="stylesheet" href="auth.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-graduation-cap school-icon"></i>
+                <h1>East Boundary School</h1>
+                <p class="subtitle">Management System</p>
+                <div id="installPrompt" class="install-prompt" style="display: none;">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>Install this app for offline access</span>
+                    <button id="installPromptBtn" class="install-prompt-btn">Install</button>
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active">
+                <h2>Sign In</h2>
+                <div class="form-group">
+                    <label for="loginEmail">
+                        <i class="fas fa-envelope"></i> Email
+                    </label>
+                    <input type="email" id="loginEmail" placeholder="your.email@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-input">
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                        <button type="button" class="toggle-password" data-target="loginPassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                    <button type="button" class="btn-link" id="forgotPasswordBtn">
+                        Forgot Password?
+                    </button>
+                </div>
+                <div class="form-footer">
+                    <p>Don't have an account? <button type="button" class="btn-link" id="showSignupBtn">Sign Up</button></p>
+                </div>
+                <div class="auth-credits">
+                    <p><small>System by <strong>Richard Chinyama</strong> • <a href="tel:+260962299100">+260 962 299 100</a></small></p>
+                </div>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signupForm" class="auth-form">
+                <h2>Create Account</h2>
+                <div class="form-group">
+                    <label for="signupName">
+                        <i class="fas fa-user"></i> Full Name
+                    </label>
+                    <input type="text" id="signupName" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">
+                        <i class="fas fa-envelope"></i> Email
+                    </label>
+                    <input type="email" id="signupEmail" placeholder="your.email@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-input">
+                        <input type="password" id="signupPassword" placeholder="Create a strong password" required minlength="8">
+                        <button type="button" class="toggle-password" data-target="signupPassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div id="passwordStrength" class="password-strength">
+                        <div class="strength-bar">
+                            <div class="strength-fill"></div>
+                        </div>
+                        <small class="strength-text">Enter password to check strength</small>
+                    </div>
+                    <small class="hint">Min 8 characters, uppercase, lowercase, number & special char</small>
+                </div>
+                <div class="form-group">
+                    <label for="signupPasswordConfirm">
+                        <i class="fas fa-lock"></i> Confirm Password
+                    </label>
+                    <div class="password-input">
+                        <input type="password" id="signupPasswordConfirm" placeholder="Re-enter your password" required>
+                        <button type="button" class="toggle-password" data-target="signupPasswordConfirm">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </div>
+                <div class="form-footer">
+                    <p>Already have an account? <button type="button" class="btn-link" id="showLoginBtn">Sign In</button></p>
+                </div>
+            </form>
+
+            <!-- Password Reset Form -->
+            <form id="resetPasswordForm" class="auth-form">
+                <h2>Reset Password</h2>
+                <p class="info-text">Enter your email address and we'll send you a password reset link.</p>
+                <div class="form-group">
+                    <label for="resetEmail">
+                        <i class="fas fa-envelope"></i> Email
+                    </label>
+                    <input type="email" id="resetEmail" placeholder="your.email@example.com" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Send Reset Link
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="backToLoginBtn">
+                        <i class="fas fa-arrow-left"></i> Back to Login
+                    </button>
+                </div>
+            </form>
+
+            <!-- Loading Overlay -->
+            <div id="loadingOverlay" class="loading-overlay">
+                <div class="spinner"></div>
+                <p>Please wait...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    
+    <!-- Firebase Config -->
+    <script src="firebase-config.js"></script>
+    
+    <!-- Auth Logic -->
+    <script src="auth.js"></script>
+    
+    <!-- PWA Service Worker Registration & Install Prompt -->
+    <script>
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => {
+                        console.log('✅ Service Worker registered:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('❌ Service Worker registration failed:', error);
+                    });
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        const installPrompt = document.getElementById('installPrompt');
+        const installPromptBtn = document.getElementById('installPromptBtn');
+
+        const assetsToCache = [
+            './',
+            './auth.html',
+            './auth.css',
+            './auth.js',
+            './manifest.json',
+            './icon-192.png',
+            './icon-512.png',
+            './firebase-config.js',
+            './service-worker.js',
+            './student/index.html',
+            './student/script-firebase.js',
+            './student/styles.css',
+            './teacher/index.html',
+            './teacher/script.js',
+            './teacher/styles.css',
+            './payment/index.html',
+            './payment/script.js',
+            './payment/styles.css'
+        ];
+
+        async function precacheAppAssets() {
+            if (!('caches' in window)) {
+                return;
+            }
+
+            try {
+                const cache = await caches.open('east-boundary-manual-cache');
+                await Promise.all(assetsToCache.map(async (asset) => {
+                    try {
+                        const response = await fetch(asset, { cache: 'no-cache' });
+                        if (response.ok) {
+                            await cache.put(asset, response.clone());
+                        }
+                    } catch (error) {
+                        console.warn('⚠️ Failed to cache asset:', asset, error);
+                    }
+                }));
+                console.log('✅ App assets cached for offline use');
+            } catch (error) {
+                console.error('❌ Failed to precache assets:', error);
+            }
+        }
+
+        // Check if app is already installed
+        function isAppInstalled() {
+            return window.matchMedia('(display-mode: standalone)').matches || 
+                   window.navigator.standalone === true;
+        }
+
+        // Hide install button if already installed
+        if (isAppInstalled()) {
+            console.log('✅ App already installed');
+        } else {
+            console.log('💾 Install button visible');
+            
+            if (installPrompt) {
+                installPrompt.style.display = 'flex';
+            }
+        }
+
+        // Function to handle install
+        async function handleInstall() {
+            if (!deferredPrompt) {
+                await precacheAppAssets();
+                alert('✅ The system is being cached for offline use.\n\nIf your browser supports installation, use the browser menu to add it to your device now.');
+                return;
+            }
+            
+            // Use the deferred prompt
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            
+            if (outcome === 'accepted') {
+                console.log('✅ PWA installed');
+                if (installPrompt) installPrompt.style.display = 'none';
+                await precacheAppAssets();
+            }
+            
+            deferredPrompt = null;
+        }
+
+        // Listen for install prompt event
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('💾 Install prompt captured');
+            
+            if (installPrompt) installPrompt.style.display = 'flex';
+        });
+
+        // Inline button triggers install
+        if (installPromptBtn) {
+            installPromptBtn.addEventListener('click', handleInstall);
+        }
+
+        // Hide UI when app is installed
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ PWA was installed');
+            if (installPrompt) installPrompt.style.display = 'none';
+            precacheAppAssets();
+        });
+    </script>
+</body>
+</html>

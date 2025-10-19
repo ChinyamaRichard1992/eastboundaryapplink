@@ -1,0 +1,212 @@
+<!-- 
+  EMAILJS TEMPLATE FOR EAST BOUNDARY SCHOOL PAYROLL
+  Fully Responsive - Works on Mobile, Tablet, Desktop
+  Copy and paste this into EmailJS Email Template editor
+  
+  Variables used from system:
+  - {{to_email}} - Recipient email
+  - {{to_name}} - Employee name
+  - {{from_name}} - Sender name (e.g., "East Boundary School - Payroll")
+  - {{subject}} - Email subject
+  - {{message}} - Full formatted message from system
+  - {{employee_name}} - Employee name
+  - {{month}} - Month name (e.g., "January")
+  - {{year}} - Year (e.g., "2025")
+  - {{net_pay}} - Net salary amount
+  - {{gross_salary}} - Gross salary amount
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* Responsive styles for all screen sizes */
+    @media only screen and (max-width: 600px) {
+      .email-container {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .header {
+        padding: 20px 15px !important;
+      }
+      .header h1 {
+        font-size: 20px !important;
+      }
+      .header p {
+        font-size: 12px !important;
+      }
+      .content {
+        padding: 20px 15px !important;
+      }
+      .greeting h2 {
+        font-size: 16px !important;
+      }
+      .payslip-card {
+        padding: 15px !important;
+      }
+      .payslip-icon {
+        display: none !important;
+      }
+      .payslip-details {
+        padding: 0 !important;
+      }
+      .payslip-title {
+        font-size: 14px !important;
+      }
+      .salary-table td {
+        font-size: 12px !important;
+        padding: 3px 0 !important;
+      }
+      .download-box {
+        padding: 12px !important;
+        font-size: 12px !important;
+      }
+      .footer {
+        padding: 15px 10px !important;
+      }
+      .footer p {
+        font-size: 11px !important;
+      }
+      .developer-section p {
+        font-size: 10px !important;
+      }
+      .developer-name {
+        font-size: 12px !important;
+      }
+    }
+    
+    /* Ensure images don't overflow */
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f4;">
+  
+  <!-- Main Email Container -->
+  <div class="email-container" style="font-family: 'Segoe UI', system-ui, -apple-system, sans-serif, Arial; font-size: 14px; color: #333; max-width: 600px; margin: 0 auto; background-color: #ffffff;">
+    
+    <!-- Header -->
+    <div class="header" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 30px 20px; text-align: center; border-radius: 10px 10px 0 0;">
+      <h1 style="margin: 0; font-size: 24px;">🎓 East Boundary School</h1>
+      <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 14px;">Payroll Management System</p>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="content" style="background: #ffffff; padding: 30px 20px; border-left: 1px solid #e0e0e0; border-right: 1px solid #e0e0e0;">
+      
+      <!-- Greeting -->
+      <div class="greeting" style="margin-bottom: 20px;">
+        <h2 style="color: #1e3c72; margin: 0 0 10px 0; font-size: 18px;">
+          Dear {{employee_name}},
+        </h2>
+      </div>
+      
+      <!-- Message from System -->
+      <div class="message-body" style="line-height: 1.6; white-space: pre-line; margin-bottom: 25px; word-wrap: break-word;">
+        {{message}}
+      </div>
+    
+      <!-- Payslip Summary Card -->
+      <div class="payslip-card" style="margin-top: 25px; padding: 20px; background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%); border-radius: 10px; border-left: 4px solid #2a5298;">
+        <table role="presentation" style="width: 100%; border-collapse: collapse;">
+          <tr>
+            <td class="payslip-icon" style="vertical-align: top; padding-right: 15px; width: 60px;">
+              <div style="padding: 10px 15px; background-color: #2a5298; border-radius: 8px; font-size: 32px; text-align: center; color: white;" role="img">
+                💼
+              </div>
+            </td>
+            <td class="payslip-details" style="vertical-align: top;">
+              <div class="payslip-title" style="color: #1e3c72; font-size: 16px; font-weight: bold; margin-bottom: 5px;">
+                Payslip for {{month}} {{year}}
+              </div>
+              <div style="color: #666; font-size: 13px; margin-bottom: 10px;">
+                Generated on {{time}}
+              </div>
+              <table class="salary-table" role="presentation" style="width: 100%; font-size: 14px;">
+                <tr>
+                  <td style="padding: 5px 0; color: #666;">Gross Salary:</td>
+                  <td style="padding: 5px 0; font-weight: bold; color: #1e3c72; text-align: right;">{{gross_salary}}</td>
+                </tr>
+                <tr style="border-top: 1px dashed #ccc;">
+                  <td style="padding: 5px 0; color: #666;">Net Pay:</td>
+                  <td style="padding: 5px 0; font-weight: bold; color: #28a745; text-align: right; font-size: 16px;">{{net_pay}}</td>
+                </tr>
+              </table>
+              <div class="download-box">
+                {{#if download_link}}
+                {{#if has_attachment}}
+                <p><strong>📎 Your PDF Payslip is Ready!</strong></p>
+                <p style="text-align: center; margin: 20px 0;">
+                  <a href="{{download_link}}" 
+                     style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px;">
+                    📥 DOWNLOAD YOUR PAYSLIP PDF
+                  </a>
+                </p>
+                <p style="font-size: 12px; color: #666;">
+                  Click the button above to download your payslip.<br>
+                  <em>(Link expires in 7 days)</em>
+                </p>
+                {{else}}
+                <p><strong>📥 Download Your PDF Payslip:</strong></p>
+                <ol>
+                  <li>Login to the Payroll System</li>
+                  <li>Go to "Payslips" section</li>
+                  <li>Click "Download PDF" button</li>
+                </ol>
+                <p>Your payslip is securely stored and available anytime.</p>
+                {{/if}}
+                {{else}}
+                <p><strong>📥 Download Your PDF Payslip:</strong></p>
+                <ol>
+                  <li>Login to the Payroll System</li>
+                  <li>Go to "Payslips" section</li>
+                  <li>Click "Download PDF" button</li>
+                </ol>
+                <p>Your payslip is securely stored and available anytime.</p>
+                {{/if}}
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      
+      <!-- Download Instructions -->
+      <div class="download-box" style="margin-top: 25px; padding: 15px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 5px;">
+        <p style="margin: 0; font-size: 14px; color: #856404; word-wrap: break-word;">
+          📄 <strong>Download Your Payslip:</strong> Please login to the Payroll System to download your PDF payslip.
+        </p>
+      </div>
+      
+    </div>
+    
+    <!-- Footer -->
+    <div class="footer" style="background: #f8f9fa; padding: 20px; text-align: center; border-radius: 0 0 10px 10px; border: 1px solid #e0e0e0; border-top: none;">
+      <p style="margin: 0 0 10px 0; color: #666; font-size: 13px;">
+        This is an automated email from {{from_name}}
+      </p>
+      <p style="margin: 0; color: #999; font-size: 12px;">
+        © 2025 East Boundary School. All rights reserved.
+      </p>
+      
+      <!-- Developer Signature -->
+      <div class="developer-section" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0;">
+        <p style="margin: 0 0 5px 0; color: #666; font-size: 12px; font-weight: 600;">
+          💻 System Developed by:
+        </p>
+        <p class="developer-name" style="margin: 0; color: #1e3c72; font-size: 13px; font-weight: bold;">
+          Chinyama Richard
+        </p>
+        <p style="margin: 5px 0 0 0; color: #666; font-size: 12px; word-wrap: break-word;">
+          📱 Cell: 0962299100 | 📧 Email: chinyamarichard2019@gmail.com
+        </p>
+      </div>
+    </div>
+    
+  </div><!-- End email-container -->
+  
+</body>
+</html>
